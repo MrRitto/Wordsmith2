@@ -1,0 +1,13 @@
+textarea {
+  font-size: 1.2em;
+  padding: 10px;
+}
+
+textarea.error {
+  border: 2px solid red;
+}
+
+button:disabled {
+  background-color: gray;
+  cursor: not-allowed;
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WORDSMITH</title>
+  <style>
+    /* Basic styling for clarity */
+    body {
+      font-family:'Times New Roman', Times, serif, sans-serif;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    /* Container for textarea and highlight overlay */
+    .textarea-container {
+      position: relative;
+      width: 520px; /* width matches textarea + padding/border */
+      margin-bottom: 15px;
+    }
+    /* Highlight layer styles */
+    #highlightLayer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      margin: 0;
+      padding: 10px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      color: rgb(250, 250, 248); /* Text is transparent but underline visible */
+      pointer-events: none; /* Don't block textarea interaction */
+      font-family: inherit;
+      font-size: 1.1em;
+      line-height: 1.4em;
+      border: 1px solid transparent;
+      min-height: 160px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow-wrap: break-word;
+      background-color: #fff;
+      z-index: 0;
+    }
+    /* Textarea style */
+    #writingArea {
+      position: relative;
+      font-family: inherit;
+      font-size: 1.1em;
+      line-height: 1.4em;
+      padding: 10px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 160px;
+      resize: none;
+      background: transparent; /* Transparent so highlight shows through */
+      color: #000;
+      z-index: 1;
+    }
+    
+    /* Submit button style */
+    #submitBtn {
+      padding: 8px 16px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    #submitBtn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* Email section */
+    .email-section {
+      margin-top: 20px;
+      max-width: 520px;
+    }
+    .email-section input[type="email"] {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+    .email-section button {
+      padding: 8px 16px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    #formMessage {
+      margin-top: 8px;
+      color: green;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>WORDSMITH by Mr Ruben</h1>
+
+  <div class="textarea-container">
+    <!-- Highlight span behind textarea shows underlined error text -->
+    <pre id="highlightLayer" aria-hidden="true"></pre>
+
+    <!-- The textarea where the user types -->
+    <textarea id="writingArea"
+      rows="10"
+      cols="50"
+      spellcheck="false"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"></textarea>
+  </div>
+
+  <button id="submitBtn" disabled>NO ERRORS</button>
+
+  <!-- Email section -->
+  <div class="email-section">
+    <h2>Send your work</h2>
+
+    <!-- Uses FormSubmit to email you the data [web:145][web:149] -->
+    <form id="sendWorkForm"
+          action="https://formsubmit.co/rritto@cela.edu.mx"
+          method="POST">
+
+      <!-- Student email -->
+      <label for="studentEmail">Your email (or parent’s):</label>
+      <input type="email" id="studentEmail" name="student_email"
+             placeholder="name@example.com" required />
+
+      <!-- Hidden field that will contain the student’s writing -->
+      <textarea id="hiddenWorkField"
+                name="student_work"
+                style="display:none;"></textarea>
+
+      <!-- Subject line for the email you receive -->
+      <input type="hidden" name="_subject" value="WORDSMITH submission" />
+
+      <!-- Simple bot-trap and options (per FormSubmit patterns) [web:145][web:149] -->
+      <input type="text" name="_honey" style="display:none" />
+      <input type="hidden" name="_captcha" value="false" />
+
+      <button type="submit">Send work</button>
+    </form>
+
+    <p id="formMessage">Your work was sent. Thank you!</p>
+  </div>
+
+  <!-- Your existing highlighting / logic -->
+  <script src="script.js"></script>
+
+  <script>
+    /* 1) Disable copy, cut, paste, and right-click on the whole page */
+    ["copy", "cut", "paste"].forEach(function (evt) {
+      document.addEventListener(evt, function (e) {
+        e.preventDefault();
+      });
+    });
+
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === "c" || key === "x" || key === "v" || key === "a") {
+          e.preventDefault();
+        }
+      }
+    });
+
+    /* 2) Before submitting the form, copy the writing into the hidden field */
+    const form = document.getElementById("sendWorkForm");
+    const writingArea = document.getElementById("writingArea");
+    const hiddenWorkField = document.getElementById("hiddenWorkField");
+    const formMessage = document.getElementById("formMessage");
+
+    form.addEventListener("submit", function (e) {
+      if (!writingArea.value.trim()) {
+        e.preventDefault();
+        alert("Please type your work before sending.");
+        return;
+      }
+      hiddenWorkField.value = writingArea.value.trim();
+      // Let the form submit normally to FormSubmit [web:145][web:149]
+    });
+  </script>
+</body>
+</html>
